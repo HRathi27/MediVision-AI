@@ -67,3 +67,15 @@ CLASS_NAMES = [
     "NORMAL",
     "PNEUMONIA"
 ]
+MODEL_NAME = "efficientnetb0"
+
+LEARNING_RATE = 1e-4
+
+EPOCHS = 20
+
+DROPOUT_1 = 0.30
+DROPOUT_2 = 0.20
+
+NUM_CLASSES = 1
+
+MODEL_SAVE_PATH = "saved_models/best_model.keras"
