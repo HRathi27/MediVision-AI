@@ -1,6 +1,7 @@
 import tensorflow as tf
-from tensorflow.keras import layers, models
-from tensorflow.keras.applications import EfficientNetB0
+from tensorflow.keras import layers, models # type: ignore
+from tensorflow.keras.applications import EfficientNetB0 # type: ignore
+from tensorflow.keras.applications.efficientnet import preprocess_input # type: ignore
 
 from app.config import (
     IMAGE_SIZE,
@@ -32,6 +33,8 @@ def build_model():
     # Build Classification Head
     # -------------------------------
     inputs = layers.Input(shape=(*IMAGE_SIZE, 3))
+
+    x = preprocess_input(inputs)
 
     x = base_model(inputs, training=False)
 

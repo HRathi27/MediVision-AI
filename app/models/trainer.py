@@ -93,4 +93,10 @@ class Trainer:
         plt.legend()
 
         plt.tight_layout()
+        os.makedirs("results", exist_ok=True)
+
+        plt.savefig(
+         "results/training_history.png",
+          dpi=300,
+          bbox_inches="tight")
         plt.show()
