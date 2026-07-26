@@ -37,6 +37,8 @@ def build_model():
 
     x = layers.GlobalAveragePooling2D()(x)
 
+    x = layers.BatchNormalization()(x)
+
     x = layers.Dropout(DROPOUT_1)(x)
 
     x = layers.Dense(
