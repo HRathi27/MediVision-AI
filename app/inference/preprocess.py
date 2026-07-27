@@ -1,11 +1,12 @@
 import tensorflow as tf
 
 from app.config import IMAGE_SIZE
+from tensorflow.keras.applications.efficientnet import preprocess_input # type:ignore
 
 
 def preprocess_image(image_path):
     """
-    Load and preprocess a single X-ray image.
+    Load and preprocess an image for prediction.
     """
 
     image = tf.keras.utils.load_img(

@@ -1,7 +1,8 @@
 import tensorflow as tf
+from pathlib import Path
 
 from app.config import MODEL_SAVE_PATH
-from app.inference.preprocessing import preprocess_image
+from app.inference.preprocess import preprocess_image 
 
 
 class Predictor:
@@ -13,6 +14,9 @@ class Predictor:
         )
 
     def predict(self, image_path):
+        if not Path(image_path).exists():
+            raise FileNotFoundError(
+            f"Image not found: {image_path}")
 
         image = preprocess_image(image_path)
 
@@ -25,13 +29,12 @@ class Predictor:
 
             prediction = "PNEUMONIA"
 
+            confidence = probability
+
         else:
 
             prediction = "NORMAL"
 
-        confidence = max(
-            probability,
-            1 - probability
-        ) * 100
+            confidence = 1 - probability
 
         return prediction, confidence

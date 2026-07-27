@@ -1,41 +1,78 @@
 import argparse
 
 from app.inference.predictor import Predictor
+from app.reports.report_generator import ReportGenerator
 
 
-parser = argparse.ArgumentParser()
+def main():
 
-parser.add_argument(
-    "--image",
-    required=True,
-    help="Path to chest X-ray image"
-)
+    parser = argparse.ArgumentParser(
+        description="MediVision AI - Pneumonia Detection"
+    )
 
-args = parser.parse_args()
+    parser.add_argument(
+        "--image",
+        required=True,
+        help="Path to chest X-ray image"
+    )
 
-predictor = Predictor()
+    args = parser.parse_args()
 
-prediction, confidence = predictor.predict(
-    args.image
-)
+    predictor = Predictor()
 
-print("\n==============================")
-print("MediVision AI Prediction")
-print("==============================\n")
+    prediction, confidence = predictor.predict(
+        args.image
+    )
 
-print(f"Prediction : {prediction}")
+    confidence_percentage = confidence * 100
 
-print(f"Confidence : {confidence:.2f}%")
+    print("\n========== MEDIVISION AI ==========\n")
 
-print()
+    print(f"Prediction : {prediction}")
 
-if prediction == "PNEUMONIA":
+    print(f"Confidence : {confidence_percentage:.2f}%")
 
-    print("Possible signs of pneumonia detected.")
-    print("Please consult a qualified healthcare professional.")
+    if prediction == "PNEUMONIA":
 
-else:
+        print("\nRecommendation:")
 
-    print("No signs of pneumonia detected.")
+        print(
+            "Possible signs of pneumonia detected."
+        )
 
-print("\n==============================")
+        print(
+            "Please consult a qualified healthcare professional."
+        )
+
+    else:
+
+        print("\nRecommendation:")
+
+        print(
+            "No signs of pneumonia detected."
+        )
+
+        print(
+            "Consult a healthcare professional if symptoms persist."
+        )
+
+    report_generator = ReportGenerator()
+
+    report_path, report_id = report_generator.generate(
+        image_path=args.image,
+        prediction=prediction,
+        confidence=confidence_percentage
+    )
+
+    print("\n========== REPORT ==========\n")
+
+    print(f"Report ID : {report_id}")
+
+    print(f"Saved To  : {report_path}")
+
+    print("\nReport generated successfully.")
+
+
+if __name__ == "__main__":
+
+    main()

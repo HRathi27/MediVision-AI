@@ -56,3 +56,16 @@ dist/
 # ==========================
 .DS_Store
 Thumbs.db
+
+external_test/
+results/confusion_matrix.png
+results/gradcam_heatmap.png
+results/gradcam_overlay.png
+results/gradcam_visualization.png
+results/original_image.png
+results/roc_curve.png
+results/training_history.png
+results/evaluation_report.txt
+results/metrics.csv
+results/batch_test/
+Samples/

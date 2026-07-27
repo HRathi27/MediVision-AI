@@ -1,20 +1,20 @@
 Evaluation Metrics
 ===================
 
-Accuracy : 0.8285
-Precision: 0.7859
+Accuracy : 0.8189
+Precision: 0.7764
 Recall   : 0.9974
-F1 Score : 0.8791
+F1 Score : 0.8732
 
               precision    recall  f1-score   support
 
-      NORMAL       0.99      0.55      0.71       234
-   PNEUMONIA       0.79      1.00      0.88       390
+      NORMAL       0.99      0.52      0.68       234
+   PNEUMONIA       0.78      1.00      0.87       390
 
-    accuracy                           0.83       624
-   macro avg       0.89      0.77      0.79       624
-weighted avg       0.86      0.83      0.81       624
+    accuracy                           0.82       624
+   macro avg       0.88      0.76      0.78       624
+weighted avg       0.86      0.82      0.80       624
 
 
-[[128 106]
+[[122 112]
  [  1 389]]

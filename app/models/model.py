@@ -23,7 +23,7 @@ def build_model():
     base_model = EfficientNetB0(
         weights="imagenet",
         include_top=False,
-        input_shape=(*IMAGE_SIZE, 3)
+        input_shape=(*IMAGE_SIZE, 3),
     )
 
     # Freeze pretrained weights
@@ -36,7 +36,7 @@ def build_model():
 
     x = preprocess_input(inputs)
 
-    x = base_model(inputs, training=False)
+    x = base_model(x, training=False)
 
     x = layers.GlobalAveragePooling2D()(x)
 
