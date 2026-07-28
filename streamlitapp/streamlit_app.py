@@ -17,6 +17,13 @@ import numpy as np
 from app.config import IMAGE_SIZE
 from app.inference.preprocess import preprocess_image
 from app.visualization.gradcam import GradCAM
+from app.services.report_service import ReportService
+@st.cache_resource
+def load_predictor():
+    return Predictor()
+@st.cache_resource
+def load_gradcam(model):
+    return GradCAM(model)
 
 
 # --------------------------------------------------
@@ -95,8 +102,9 @@ if uploaded_file is not None:
     st.success("Image uploaded successfully.")
 
     with st.spinner("Analyzing Chest X-ray..."):
-        predictor = Predictor()
-        gradcam = GradCAM(predictor.model)
+        predictor = load_predictor()
+        report_service = ReportService()
+        gradcam = load_gradcam(predictor.model)
         prediction, confidence = predictor.predict(
             image_path
         )
@@ -172,6 +180,17 @@ if uploaded_file is not None:
         st.write("### Recommendation")
 
         st.info(recommendation)
+        st.divider()
+
+        pdf_buffer, report_id = report_service.generate_patient_report(prediction)
+
+        st.download_button(
+        label="📄 Download Patient Report",
+        data=pdf_buffer,
+        file_name=f"{report_id}.pdf",
+        mime="application/pdf",
+        use_container_width=True,
+        )
     st.divider()
 
     st.subheader("Grad-CAM Visualization")

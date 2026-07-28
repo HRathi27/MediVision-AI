@@ -1,6 +1,6 @@
 import tensorflow as tf
 
-from tensorflow.keras.applications.efficientnet import preprocess_input
+from tensorflow.keras.applications.efficientnet import preprocess_input # type: ignore
 
 from app.config import IMAGE_SIZE
 
