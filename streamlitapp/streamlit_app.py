@@ -18,10 +18,10 @@ from app.config import IMAGE_SIZE
 from app.inference.preprocess import preprocess_image
 from app.visualization.gradcam import GradCAM
 from app.services.report_service import ReportService
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def load_predictor():
     return Predictor()
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def load_gradcam(model):
     return GradCAM(model)
 
@@ -156,41 +156,50 @@ if uploaded_file is not None:
 
         st.subheader("Analysis Result")
 
+        st.divider()
+
         if prediction == "PNEUMONIA":
 
-            st.error("🔴 Positive for Pneumonia")
+            st.error("🔴 PNEUMONIA DETECTED")
 
             recommendation = (
-                "Please consult a qualified healthcare professional."
+                "Please consult a qualified healthcare professional for further evaluation."
             )
 
         else:
 
-            st.success("🟢 No Pneumonia Detected")
+            st.success("🟢 NO PNEUMONIA DETECTED")
 
             recommendation = (
-                "If symptoms persist, consult a qualified healthcare professional."
+                "If symptoms persist, please consult a qualified healthcare professional."
             )
 
         st.metric(
-            "Confidence",
-            f"{confidence:.2f}%"
+            label="Confidence",
+            value=f"{confidence:.2f}%"
         )
 
-        st.write("### Recommendation")
-
-        st.info(recommendation)
         st.divider()
 
-        pdf_buffer, report_id = report_service.generate_patient_report(prediction)
+        st.markdown("### Recommendation")
+
+        st.info(recommendation)
+
+        st.divider()
+
+        pdf_buffer, report_id = report_service.generate_patient_report(
+        prediction
+        )
 
         st.download_button(
-        label="📄 Download Patient Report",
-        data=pdf_buffer,
-        file_name=f"{report_id}.pdf",
-        mime="application/pdf",
-        use_container_width=True,
+            label="📄 Download Patient Report",
+            data=pdf_buffer,
+            file_name=f"MediVision_Report_{report_id}.pdf",
+            mime="application/pdf",
+            use_container_width=True,
         )
+
+        
     st.divider()
 
     st.subheader("Grad-CAM Visualization")
