@@ -10,7 +10,8 @@ class Predictor:
     def __init__(self):
 
         self.model = tf.keras.models.load_model(
-            MODEL_SAVE_PATH
+            MODEL_SAVE_PATH,
+            compile=False
         )
 
     def predict(self, image_path):
