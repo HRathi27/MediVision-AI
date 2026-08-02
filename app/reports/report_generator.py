@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from io import BytesIO
 
 from reportlab.lib.colors import HexColor
@@ -20,7 +21,7 @@ class ReportGenerator:
 
     def _get_report_data(self, prediction):
 
-        now = datetime.now()
+        now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
         report_id = now.strftime("MVAI-%Y%m%d-%H%M%S")
 

@@ -1,9 +1,9 @@
 import time
-start = time.perf_counter()
+
 
 import sys
 from pathlib import Path
-print(f"Imports completed in {time.perf_counter()-start:.2f}s")
+
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -12,13 +12,13 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import streamlit as st
 import tempfile
-print(f"Imports completed in {time.perf_counter()-start:.2f}s")
+
 
 from app.inference.predictor import Predictor
-print(f"Imports completed in {time.perf_counter()-start:.2f}s")
+
 
 from app.services.report_service import ReportService
-print(f"Imports completed in {time.perf_counter()-start:.2f}s")
+
 @st.cache_resource(show_spinner=False)
 def load_predictor():
     return Predictor()
