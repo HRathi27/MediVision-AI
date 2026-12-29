@@ -24,26 +24,15 @@ AUTOTUNE = tf.data.AUTOTUNE
 
 def load_datasets():
     """
-    Load train, validation and test datasets.
+    Load train and test datasets.
+    No validation split is used.
     """
 
     train_dataset = tf.keras.utils.image_dataset_from_directory(
         TRAIN_PATH,
-        validation_split=0.20,
-        subset="training",
-        seed=SEED,
         image_size=IMAGE_SIZE,
         batch_size=BATCH_SIZE,
-        label_mode="binary",
-    )
-
-    validation_dataset = tf.keras.utils.image_dataset_from_directory(
-        TRAIN_PATH,
-        validation_split=0.20,
-        subset="validation",
-        seed=SEED,
-        image_size=IMAGE_SIZE,
-        batch_size=BATCH_SIZE,
+        shuffle=True,
         label_mode="binary",
     )
 
@@ -56,22 +45,20 @@ def load_datasets():
     )
 
     train_dataset = train_dataset.prefetch(AUTOTUNE)
-    validation_dataset = validation_dataset.prefetch(AUTOTUNE)
     test_dataset = test_dataset.prefetch(AUTOTUNE)
 
     return (
         train_dataset,
-        validation_dataset,
         test_dataset,
     )
 
 
 if __name__ == "__main__":
 
-    train_ds, val_ds, test_ds = load_datasets()
+    train_ds, test_ds = load_datasets()
 
     print("\nDataset Loaded Successfully\n")
 
     print(f"Training batches   : {len(train_ds)}")
-    print(f"Validation batches : {len(val_ds)}")
+    
     print(f"Testing batches    : {len(test_ds)}")

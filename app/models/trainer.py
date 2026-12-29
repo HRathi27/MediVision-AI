@@ -15,7 +15,7 @@ class Trainer:
 
     def __init__(self):
 
-        self.train_ds, self.val_ds, self.test_ds = load_datasets()
+        self.train_ds, self.test_ds = load_datasets()
 
         self.model = build_model()
 
@@ -63,8 +63,6 @@ class Trainer:
         self.history = self.model.fit(
 
             self.train_ds,
-
-            validation_data=self.val_ds,
 
             epochs=EPOCHS,
 
