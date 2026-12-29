@@ -1,0 +1,20 @@
+Accuracy: 0.9585
+Precision: 1.0000
+Recall: 0.9297
+F1 Score: 0.9636
+ROC-AUC: 1.0000
+Average Inference Time (ms): 31.2137
+
+Confusion Matrix:
+[[3170    0]
+ [ 320 4230]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+       CHEST       0.91      1.00      0.95      3170
+   NON_CHEST       1.00      0.93      0.96      4550
+
+    accuracy                           0.96      7720
+   macro avg       0.95      0.96      0.96      7720
+weighted avg       0.96      0.96      0.96      7720

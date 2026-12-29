@@ -18,10 +18,17 @@ from app.inference.predictor import Predictor
 
 
 from app.services.report_service import ReportService
+from app.inference.chest_detector_predictor import (
+    ChestDetectorPredictor
+)
 
+@st.cache_resource
+def load_chest_detector():
+    return ChestDetectorPredictor()
 @st.cache_resource(show_spinner=False)
 def load_predictor():
     return Predictor()
+
 
 
 # --------------------------------------------------
@@ -86,124 +93,105 @@ uploaded_file = st.file_uploader(
     type=["jpg", "jpeg", "png"]
 )
 
+
 if uploaded_file is not None:
 
-    with tempfile.NamedTemporaryFile(
-        delete=False,
-        suffix=Path(uploaded_file.name).suffix
-    ) as temp_file:
+    image_path = None
 
-        temp_file.write(uploaded_file.getbuffer())
+    try:
+        with tempfile.NamedTemporaryFile(
+            delete=False,
+            suffix=Path(uploaded_file.name).suffix
+        ) as temp_file:
+            temp_file.write(uploaded_file.getbuffer())
+            image_path = temp_file.name
 
-        image_path = temp_file.name
+        st.success("Image uploaded successfully.")
 
-    st.success("Image uploaded successfully.")
+        # STEP 1: Load and run chest detector
+        with st.spinner("Checking whether the uploaded image is a chest X-ray..."):
+            chest_detector = load_chest_detector()
+            is_chest_xray = chest_detector.predict(image_path)
 
-    progress_container = st.empty()
+        # STEP 2: Reject non-chest images
+        if not is_chest_xray:
 
-    with progress_container.container():
-
-        st.markdown("### 🩺 MediVision AI Analysis")
-
-        status = st.empty()
-
-        progress = st.progress(0)
-
-        stages = [
-            (10, "🚀 Starting analysis..."),
-            (25, "🩺 Loading AI model..."),
-            (50, "📷 Processing Chest X-ray..."),
-            (75, "🧠 Running AI analysis..."),
-            (90, "📄 Generating patient report..."),
-        ]
-
-        current = 0
-
-        for target, message in stages:
-
-            status.markdown(f"**{message}**")
-
-            while current < target:
-                current += 1
-                progress.progress(current)
-                time.sleep(0.02)
-
-        predictor = load_predictor()
-
-        report_service = ReportService()
-
-        prediction, confidence = predictor.predict(image_path)
-
-        while current < 100:
-            current += 1
-            progress.progress(current)
-            time.sleep(0.01)
-
-        status.success("✅ Analysis Complete")
-
-        time.sleep(0.5)
-
-    progress_container.empty()
-    confidence *= 100
-    
-# --------------------------------------------------
-# Result
-# --------------------------------------------------
-
-
-    col1, col2 = st.columns([1, 1])
-    with col1:
-
-        st.subheader("Uploaded Chest X-ray")
-
-        st.image(
-            image_path,
-            use_container_width=True
-        )
-
-    with col2:
-
-        st.subheader("Analysis Result")
-
-        st.divider()
-
-        if prediction == "PNEUMONIA":
-
-            st.error("🔴 PNEUMONIA DETECTED")
-
-            recommendation = (
-                "Please consult a qualified healthcare professional for further evaluation."
+            st.error(
+                "❌ Invalid Image: This does not appear to be "
+                "a chest X-ray. Please upload a valid chest X-ray."
             )
 
+            st.warning(
+                "Pneumonia analysis was not performed."
+            )
+
+        # STEP 3: Run pneumonia detection only for valid chest X-rays
         else:
 
-            st.success("🟢 NO PNEUMONIA DETECTED")
+            with st.spinner("Analyzing chest X-ray for pneumonia..."):
 
-            recommendation = (
-                "If symptoms persist, please consult a qualified healthcare professional."
-            )
+                predictor = load_predictor()
+                report_service = ReportService()
 
-        st.metric(
-            label="Confidence",
-            value=f"{confidence:.2f}%"
-        )
+                prediction, confidence = predictor.predict(image_path)
 
-        st.divider()
+             confidence *= 100
 
-        st.markdown("### Recommendation")
+            col1, col2 = st.columns([1, 1])
 
-        st.info(recommendation)
+            with col1:
+                st.subheader("Uploaded Chest X-ray")
+                st.image(
+                    image_path,
+                    use_container_width=True
+                )
 
-        st.divider()
+            with col2:
+                st.subheader("Analysis Result")
+                st.divider()
 
-        pdf_buffer, report_id = report_service.generate_patient_report(
-        prediction
-        )
+                if prediction == "PNEUMONIA":
+                    st.error("🔴 PNEUMONIA DETECTED")
 
-        st.download_button(
-            label="📄 Download Patient Report",
-            data=pdf_buffer,
-            file_name=f"MediVision_Report_{report_id}.pdf",
-            mime="application/pdf",
-            use_container_width=True,
-        )   
+                    recommendation = (
+                        "Please consult a qualified healthcare "
+                        "professional for further evaluation."
+                    )
+                else:
+                    st.success("🟢 NO PNEUMONIA DETECTED")
+
+                    recommendation = (
+                        "If symptoms persist, please consult a "
+                        "qualified healthcare professional."
+                    )
+
+                st.metric(
+                    label="Confidence",
+                    value=f"{confidence:.2f}%"
+                )
+
+                st.divider()
+                st.markdown("### Recommendation")
+                st.info(recommendation)
+
+                st.divider()
+
+                pdf_buffer, report_id = (
+                    report_service.generate_patient_report(prediction)
+                )
+
+                st.download_button(
+                    label="📄 Download Patient Report",
+                    data=pdf_buffer,
+                    file_name=f"MediVision_Report_{report_id}.pdf",
+                    mime="application/pdf",
+                    use_container_width=True
+                )
+
+    except Exception as exc:
+        st.error("An error occurred during image analysis.")
+        st.exception(exc)
+
+    finally:
+        if image_path and Path(image_path).exists():
+            Path(image_path).unlink(missing_ok=True)

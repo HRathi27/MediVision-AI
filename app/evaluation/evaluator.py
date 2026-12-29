@@ -25,7 +25,7 @@ class Evaluator:
 
     def __init__(self):
 
-        _, _, self.test_ds = load_datasets()
+        _, self.test_ds = load_datasets()
 
         self.model = tf.keras.models.load_model(MODEL_SAVE_PATH)
 
