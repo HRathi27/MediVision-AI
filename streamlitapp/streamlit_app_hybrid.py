@@ -385,7 +385,7 @@ elif page == "About Project":
     with right:
         with st.container(border=True):
             st.markdown("#### Technologies")
-            st.markdown("- Python\n- Streamlit\n- TensorFlow / Keras\n- EfficientNetB0\n- Scikit-learn\n- ReportLab (PDF reporting, if configured in the project)")
+            st.markdown("- Python\n- Streamlit\n- TensorFlow / Keras\n- EfficientNetB0\n- Scikit-learn\n- ReportLab (PDF reporting")
             st.markdown("#### Important note")
             st.write("MediVision AI is an educational demonstration project. It is not validated for clinical use and must not be used to make medical decisions.")
 

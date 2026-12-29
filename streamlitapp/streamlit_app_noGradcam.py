@@ -135,7 +135,7 @@ if uploaded_file is not None:
 
                 prediction, confidence = predictor.predict(image_path)
 
-             confidence *= 100
+            confidence *= 100
 
             col1, col2 = st.columns([1, 1])
 
