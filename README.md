@@ -186,7 +186,7 @@ Explore the MediVision AI application interface and its key functionalities.
   <tr>
     <td align="center" width="50%">
       <h3>Image Validation</h3>
-      <img src="assets/screenshots/Filter.jpeg" width="420" alt="Image Validation">
+      <img src="assets/screenshots/filter.jpeg" width="420" alt="Image Validation">
       <p><sub>Non-chest image validation and rejection</sub></p>
     </td>
     <td align="center" width="50%">
